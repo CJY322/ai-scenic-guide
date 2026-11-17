@@ -77,6 +77,10 @@ function playAvatarVideo() {
           <Clock3 :size="14" />
           正在思考
         </span>
+        <span v-else-if="message.status === 'cancelled'" class="message-meta__status">
+          <CircleAlert :size="14" />
+          已取消等待
+        </span>
       </div>
 
       <p v-if="message.status !== 'loading'" class="message-text">{{ message.content }}</p>
@@ -92,11 +96,11 @@ function playAvatarVideo() {
         </span>
       </div>
 
-      <div v-if="message.status === 'error'" class="message-actions">
+      <div v-if="message.status === 'error' || message.status === 'cancelled'" class="message-actions">
         <CircleAlert :size="16" aria-hidden="true" />
         <button type="button" class="retry-button" @click="retry">
           <RotateCcw :size="16" />
-          重新发送
+          {{ message.status === 'cancelled' ? '重新提问' : '重新发送' }}
         </button>
       </div>
 

@@ -52,7 +52,7 @@ export interface ApiErrorResponse {
 }
 
 export type ChatRole = 'visitor' | 'guide'
-export type ChatMessageStatus = 'normal' | 'loading' | 'error'
+export type ChatMessageStatus = 'normal' | 'loading' | 'error' | 'cancelled'
 
 export interface ChatMessage {
   id: string

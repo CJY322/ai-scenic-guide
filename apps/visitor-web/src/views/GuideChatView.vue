@@ -41,6 +41,9 @@ const SESSION_STORAGE_KEY = 'ai-scenic-guide-session-id'
 const AUTO_SEND_VOICE_STORAGE_KEY = 'ai-scenic-guide-auto-send-voice'
 const REAL_AVATAR_STORAGE_KEY = 'ai-scenic-guide-real-avatar'
 const SELECTED_INTERESTS_STORAGE_KEY = 'ai-scenic-guide-selected-interests'
+const CHAT_HISTORY_STORAGE_KEY = 'ai-scenic-guide-chat-history-v1'
+const CHAT_HISTORY_TTL_MS = 24 * 60 * 60 * 1000
+const CHAT_HISTORY_LIMIT = 30
 const AVATAR_VIDEO_TEXT_LIMIT = 50
 const LIGHTWEIGHT_AVATAR_LOOP_TEXT = '您好，欢迎来到灵山胜境。'
 
@@ -91,16 +94,18 @@ const {
   stop: stopSpeech,
   toggle: toggleSpeech,
 } = useGuideSpeech()
-const messages = ref<ChatMessage[]>([
-  {
+function createWelcomeMessage(): ChatMessage {
+  return {
     id: createMessageId('guide'),
     role: 'guide',
     content: '您好，我是灵山胜境AI数字人导游。今天可以为您介绍灵山大佛、九龙灌浴、梵宫、五印坛城、路线安排和游览注意事项。',
     createdAt: new Date(),
     status: 'normal',
     sources: [{ title: '灵山胜境欢迎语', section: '游客接待' }],
-  },
-])
+  }
+}
+
+const messages = ref<ChatMessage[]>(loadStoredMessages())
 let lightweightAvatarLoopRequestId = 0
 let chatAbortController: AbortController | null = null
 let avatarAbortController: AbortController | null = null
@@ -159,6 +164,21 @@ watch(activeSpeechMessageId, (messageId) => {
   }
 })
 
+watch(
+  messages,
+  (nextMessages) => {
+    const serializable = nextMessages.slice(-CHAT_HISTORY_LIMIT).map((message) => ({
+      ...message,
+      createdAt: message.createdAt.toISOString(),
+    }))
+    window.localStorage.setItem(
+      CHAT_HISTORY_STORAGE_KEY,
+      JSON.stringify({ savedAt: Date.now(), messages: serializable }),
+    )
+  },
+  { deep: true },
+)
+
 function getOrCreateSessionId(): string {
   const existing = window.localStorage.getItem(SESSION_STORAGE_KEY)
   if (existing) {
@@ -188,6 +208,45 @@ function readSelectedInterests(): string[] {
 
 function createMessageId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`
+}
+
+function loadStoredMessages(): ChatMessage[] {
+  try {
+    const raw = window.localStorage.getItem(CHAT_HISTORY_STORAGE_KEY)
+    if (!raw) {
+      return [createWelcomeMessage()]
+    }
+    const stored = JSON.parse(raw) as { savedAt?: number; messages?: Array<Record<string, unknown>> }
+    if (!stored.savedAt || Date.now() - stored.savedAt > CHAT_HISTORY_TTL_MS || !Array.isArray(stored.messages)) {
+      window.localStorage.removeItem(CHAT_HISTORY_STORAGE_KEY)
+      return [createWelcomeMessage()]
+    }
+    const restored = stored.messages.slice(-CHAT_HISTORY_LIMIT).flatMap((item): ChatMessage[] => {
+      if (item.role !== 'visitor' && item.role !== 'guide') {
+        return []
+      }
+      const status = item.status === 'normal' || item.status === 'error' || item.status === 'cancelled'
+        ? item.status
+        : 'cancelled'
+      return [{
+        ...(item as unknown as ChatMessage),
+        content: status === 'cancelled' && item.status === 'loading'
+          ? '页面刷新已停止等待；原请求可能仍在服务端处理，请确认后再决定是否重试。'
+          : String(item.content ?? ''),
+        createdAt: new Date(String(item.createdAt ?? new Date().toISOString())),
+        status,
+      }]
+    })
+    return restored.length > 0 ? restored : [createWelcomeMessage()]
+  } catch {
+    window.localStorage.removeItem(CHAT_HISTORY_STORAGE_KEY)
+    return [createWelcomeMessage()]
+  }
+}
+
+function clearChatHistory() {
+  window.localStorage.removeItem(CHAT_HISTORY_STORAGE_KEY)
+  messages.value = [createWelcomeMessage()]
 }
 
 function inferInterests(question: string): string[] {
@@ -273,6 +332,14 @@ async function sendQuestion(question: string) {
   } catch (error) {
     if (isChatRequestCancelled(error)) {
       removeMessage(loadingId)
+      messages.value.push({
+        id: createMessageId('cancelled'),
+        role: 'guide',
+        content: '已停止当前页面等待。服务端请求可能仍在处理，迟到结果不会写入本次对话；如需重试，请先确认没有产生重复操作。',
+        createdAt: new Date(),
+        status: 'cancelled',
+        retryQuestion: trimmedQuestion,
+      })
       return
     }
     removeMessage(loadingId)
@@ -291,6 +358,10 @@ async function sendQuestion(question: string) {
     isLoading.value = false
     await scrollToBottom()
   }
+}
+
+function cancelChatRequest() {
+  chatAbortController?.abort()
 }
 
 function removeMessage(id: string) {
@@ -737,6 +808,8 @@ function handleBrowserExit() {
             </span>
           </label>
           <button v-if="hasActiveSpeech" type="button" class="stop-speech-button" @click="stopSpeech">停止</button>
+          <button v-if="isLoading" type="button" class="stop-speech-button" @click="cancelChatRequest">取消等待</button>
+          <button type="button" class="display-mode-button" :disabled="isLoading" @click="clearChatHistory">清空记录</button>
           <button type="button" class="display-mode-button" @click="togglePresentationMode">
             <Minimize2 v-if="isPresentationMode" :size="15" />
             <Maximize2 v-else :size="15" />
