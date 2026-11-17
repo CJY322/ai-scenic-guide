@@ -56,9 +56,9 @@ $tb=Brush '#fff7ed'; $g.FillRectangle($tb,620,210,16,610); $tb.Dispose(); Text $
 $tb=Brush '#fdecec'; $g.FillRectangle($tb,980,210,16,610); $tb.Dispose(); Text $g '外部边界：后端将必要上下文发送给Dify' 975 870 18 '#9a3412'
 Save $c '图3-1-系统集成顺序图.png'
 
-# 图3-10：状态机
+# 图3-5：状态机
 $c=Canvas 1500 720; $g=$c.Graphics
-Text $g '图3-10  前端任务状态与恢复规则' 55 35 40 '#17324d' $true
+Text $g '图3-5  前端任务状态与恢复规则' 55 35 40 '#17324d' $true
 $states=@(@(80,270,'等待输入','#e8f2ff'),@(360,270,'处理中','#fff3d8'),@(680,120,'成功','#eaf7ee'),@(680,270,'失败','#fdecec'),@(680,420,'已取消','#f5eafe'))
 foreach($s in $states){Box $g $s[0] $s[1] 200 85 $s[3] $s[2]}
 Arrow $g 280 312 360 312 '发送'
@@ -70,11 +70,11 @@ Arrow $g 880 462 1120 462 '确认后重试'
 Box $g 1120 255 270 120 '#ffffff' '新任务（新request_id）'
 Box $g 1120 405 270 120 '#ffffff' '迟到结果丢弃'
 Text $g '会话ID和最近30条消息保存在localStorage中24小时；loading状态刷新后恢复为“已取消”，不伪造任务继续执行。' 100 620 22 '#405566'
-Save $c '图3-10-任务状态机.png'
+Save $c '图3-5-任务状态机.png'
 
-# 图3-11：端到端测试表
+# 图3-9：端到端测试表
 $c=Canvas 1600 1040; $g=$c.Graphics
-Text $g '图3-11  11条端到端测试实测结果' 55 35 40 '#17324d' $true
+Text $g '图3-9  11条端到端测试实测结果' 55 35 40 '#17324d' $true
 $headers=@(@(70,'编号'),@(180,'用例'),@(770,'实际'),@(970,'耗时/ms'),@(1210,'结果'))
 $hb=Brush '#1d4ed8'; $g.FillRectangle($hb,55,120,1490,70); $hb.Dispose()
 foreach($h in $headers){Text $g $h[1] $h[0] 142 22 '#ffffff' $true}
@@ -88,6 +88,6 @@ for($i=0;$i -lt $evidence.cases.Count;$i++){
     Text $g $(if($item.passed){'PASS'}else{'FAIL'}) 1210 ($y+7) 20 $(if($item.passed){'#14715f'}else{'#b91c1c'}) $true
 }
 Text $g ('汇总：{0}/{1}通过；正常服务8000，故障注入服务8001。' -f $evidence.summary.passed,$evidence.summary.total) 480 980 22 '#405566'
-Save $c '图3-11-端到端测试结果.png'
+Save $c '图3-9-端到端测试结果.png'
 
 Get-ChildItem -File -LiteralPath $outputRoot | Select-Object Name,Length

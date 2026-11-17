@@ -92,14 +92,14 @@ await screenshot('图3-3-真实RAG问答页面.png')
 
 await send('Page.reload', { ignoreCache: true })
 await delay(3000)
-await screenshot('图3-4-刷新后会话恢复.png')
+await screenshot('图3-6-刷新后会话恢复.png')
 
 await ask('请帮我安排一条半日游路线。')
 await waitFor(`Boolean(document.querySelector('.message--loading'))`, 5000)
-await screenshot('图3-5-模型等待与取消入口.png')
+await screenshot('图3-4-模型等待与取消入口.png')
 await evaluate(`Array.from(document.querySelectorAll('button')).find((button) => button.textContent.includes('取消等待'))?.click()`)
 await waitFor(`Boolean(document.querySelector('.message--cancelled'))`, 5000)
-await screenshot('图3-6-取消等待后的状态.png')
+await screenshot('图3-7-取消等待后的状态.png')
 
 await send('Network.setBlockedURLs', { urls: ['*://127.0.0.1:8000/api/v1/chat'] })
 await ask('网络异常时还能继续操作吗？')
@@ -111,13 +111,13 @@ await evaluate(`(() => {
   document.querySelector('.message--error')?.scrollIntoView({ block: 'center' });
 })()`)
 await delay(500)
-await screenshot('图3-7-网络错误与重试页面.png', false)
+await screenshot('图3-8-网络错误与重试页面.png', false)
 await send('Network.setBlockedURLs', { urls: [] })
 
 await navigate('http://127.0.0.1:5173/admin', 3500)
-await screenshot('图3-8-管理后台运行页面.png')
+await screenshot('图3-10-管理后台运行页面.png')
 
 await navigate('http://127.0.0.1:8000/docs', 2500)
-await screenshot('图3-9-FastAPI接口文档.png')
+await screenshot('图3-11-FastAPI接口文档.png')
 
 socket.close()
