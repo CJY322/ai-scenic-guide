@@ -1,0 +1,357 @@
+{
+  "experiment": "实验8 AI能力与软件系统集成端到端测试",
+  "timestamp": "2026-11-17T10:29:14+08:00",
+  "normal_base_url": "http://127.0.0.1:8000",
+  "failure_base_url": "http://127.0.0.1:8001",
+  "summary": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "id": "I01",
+      "name": "健康检查",
+      "expected": "HTTP 200且status=ok",
+      "actual": "HTTP 200",
+      "passed": true,
+      "elapsed_ms": 23,
+      "request_id": null,
+      "note": "",
+      "response_excerpt": {
+        "status": "ok",
+        "service": "ai-scenic-guide-api",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "I02",
+      "name": "正常RAG问答",
+      "expected": "返回回答、请求编号和来源字段",
+      "actual": "HTTP 200",
+      "passed": true,
+      "elapsed_ms": 10268,
+      "request_id": "req-20261117-000001",
+      "note": "",
+      "response_excerpt": {
+        "request_id": "req-20261117-000001",
+        "answer": "您好，欢迎来到灵山胜境。主景区里比较“必看”的，我给您按经典顺序梳理一下：\n\n1. **灵山大佛**：灵山胜境的标志性景观，适合近距离瞻仰、感受庄严氛围。\n2. **九龙灌浴**：表现佛陀诞生场景的动态景观，很受游客欢迎；具体演出场次请以景区官方小程序、当日广播和现场公告为准。\n3. **祥符禅寺**：千年古刹风貌，适合礼佛、了解灵山佛教文化历史。\n4. **灵山梵宫**：佛教艺术殿堂，建筑与内部艺术展示都很有看点；开放区域和参观规则请以现场公告为准。\n5. **五印坛城**：藏传佛教文化景观，建筑色彩和氛围很有特色。\n6. **曼飞龙塔**：南传佛教风格建筑景观，适合拍照参观、了解不同佛教文化形态。\n7. **无尽意斋**：与赵朴初居士纪念文化相关，适合对佛教文化、历史人物感兴趣的游客。\n\n如果您时间有限，推荐一条**半日重点路线**：灵山大佛—九龙灌浴—祥符禅寺—灵山梵宫；若对建筑文化和佛教艺术更感兴趣，再加五印坛城、曼飞龙塔、无尽意斋。亲子家庭可优先看九龙灌浴和大佛，但演出时间一定以当天现场公告为准。\n\n参观时也提醒您：寺院和佛教场所内请保持安静，不随意触摸佛像和文物，遇到禁止拍照区域请遵守规定。门票、开放时间、演出场次、临时闭馆等强时效信息，请以景区官方小程序、游客中心或现场工作人员说明为准。祝您在灵山参观顺心。",
+        "sources": [],
+        "emotion": "friendly",
+        "latency_ms": 10256,
+        "fallback": false
+      }
+    },
+    {
+      "id": "I03",
+      "name": "空问题校验",
+      "expected": "HTTP 422和INVALID_QUESTION",
+      "actual": "HTTP 422",
+      "passed": true,
+      "elapsed_ms": 6,
+      "request_id": "req-20261117-000002",
+      "note": "",
+      "response_excerpt": {
+        "error": {
+          "code": "INVALID_QUESTION",
+          "message": "请求参数不符合要求",
+          "request_id": "req-20261117-000002"
+        }
+      }
+    },
+    {
+      "id": "I04",
+      "name": "超长问题校验",
+      "expected": "HTTP 422且不调用模型",
+      "actual": "HTTP 422",
+      "passed": true,
+      "elapsed_ms": 7,
+      "request_id": "req-20261117-000003",
+      "note": "",
+      "response_excerpt": {
+        "error": {
+          "code": "INVALID_QUESTION",
+          "message": "请求参数不符合要求",
+          "request_id": "req-20261117-000003"
+        }
+      }
+    },
+    {
+      "id": "I05",
+      "name": "兴趣数量越界",
+      "expected": "HTTP 422且后端拒绝",
+      "actual": "HTTP 422",
+      "passed": true,
+      "elapsed_ms": 6,
+      "request_id": "req-20261117-000004",
+      "note": "",
+      "response_excerpt": {
+        "error": {
+          "code": "INVALID_QUESTION",
+          "message": "请求参数不符合要求",
+          "request_id": "req-20261117-000004"
+        }
+      }
+    },
+    {
+      "id": "I06",
+      "name": "两会话交错请求",
+      "expected": "两个回答均成功且request_id不同",
+      "actual": "HTTP 200",
+      "passed": true,
+      "elapsed_ms": 13398,
+      "request_id": null,
+      "note": "使用两个session_id并发发起，检查迟到顺序不混用",
+      "response_excerpt": {
+        "first_request_id": "req-20261117-000005",
+        "second_request_id": "req-20261117-000006",
+        "first_answer": "您好，欢迎来到灵山胜境。灵山大佛是景区的核心地标，坐落在小灵山南麓、面向太湖，整体气势庄严开阔。大佛为释迦牟尼佛青铜立像，通高约88米，其中佛体约79米、莲花座约9米；右手施“无畏印”，寓意拔除众生恐惧，左手施“与愿印”，寓意满众生善愿。大",
+        "second_answer": "带老人和孩子游灵山，核心是“少赶路、多休息、抓重点、随体力调整”。建议您这样安排：\n\n**一、出发前先确认**\n先通过景区官方小程序或到游客中心确认当日开放区域、九龙灌浴等场次、梵宫入场规则、天气情况；同时问一下是否有观光车、轮椅/童车租借"
+      }
+    },
+    {
+      "id": "I07",
+      "name": "重复提问隔离",
+      "expected": "同一问题生成不同任务编号",
+      "actual": "HTTP 200",
+      "passed": true,
+      "elapsed_ms": 24722,
+      "request_id": null,
+      "note": "",
+      "response_excerpt": {
+        "first_request_id": "req-20261117-000007",
+        "second_request_id": "req-20261117-000008"
+      }
+    },
+    {
+      "id": "I08",
+      "name": "个性化路线集成",
+      "expected": "返回亲子路线、站点和建议问题",
+      "actual": "HTTP 200",
+      "passed": true,
+      "elapsed_ms": 8,
+      "request_id": "req-20261117-000009",
+      "note": "",
+      "response_excerpt": {
+        "request_id": "req-20261117-000009",
+        "matched_interests": [
+          "亲子家庭"
+        ],
+        "route_title": "亲子家庭轻松路线",
+        "route_summary": "以故事化景点和室内体验为主，控制步行强度，适合带老人、儿童或第一次到访的家庭。",
+        "duration": "约 4 小时",
+        "stops": [
+          "南门",
+          "九龙灌浴",
+          "佛手广场",
+          "百子戏弥勒",
+          "灵山梵宫",
+          "五印坛城",
+          "出口"
+        ],
+        "focus_points": [
+          "九龙灌浴用“花开见佛、九龙吐水”的故事方式讲解",
+          "百子戏弥勒引导孩子观察不同孩童姿态，理解欢喜与包容",
+          "梵宫重点看颜色、穹顶、造型和舞台，不堆叠术语",
+          "五印坛城可用转经筒、唐卡和藏式建筑做直观介绍"
+        ],
+        "tips": [
+          "建议先核对演出时间，表演前提前到场。",
+          "老人和儿童同行时，必要时使用观光车并减少折返。",
+          "午后可把梵宫作为室内休息与参观点。"
+        ],
+        "suggested_questions": [
+          "带老人孩子游灵山怎么安排？",
+          "九龙灌浴怎么讲给孩子听？",
+          "亲子游哪些点不要错过？",
+          "老人游灵山哪些地方需要少走路？"
+        ],
+        "interest_options": [
+          {
+            "id": "history",
+            "label": "历史文化",
+            "description": "赵朴初题字与“小灵山”文化序章"
+          },
+          {
+            "id": "nature",
+            "label": "自然风光",
+            "description": "菩提大道两侧树木与从喧闹走向清净的空间节奏"
+          },
+          {
+            "id": "family",
+            "label": "亲子家庭",
+            "description": "九龙灌浴用“花开见佛、九龙吐水”的故事方式讲解"
+          },
+          {
+            "id": "photo",
+            "label": "摄影打卡",
+            "description": "大照壁适合作为“灵山胜境”入园第一张照片"
+          },
+          {
+            "id": "first-time",
+            "label": "首次到访",
+            "description": "从大照壁和五明桥建立景区第一印象"
+          }
+        ]
+      }
+    },
+    {
+      "id": "I09",
+      "name": "问答数据进入管理端",
+      "expected": "管理接口返回服务量和热门问题",
+      "actual": "HTTP 200",
+      "passed": true,
+      "elapsed_ms": 17,
+      "request_id": null,
+      "note": "",
+      "response_excerpt": {
+        "generated_at": "2026-11-17T10:29:12",
+        "today_service_count": 5,
+        "week_service_count": 5,
+        "unique_sessions_today": 4,
+        "hot_questions": [
+          {
+            "question": "半日游路线怎么走？",
+            "count": 2
+          },
+          {
+            "question": "灵山胜境有哪些必看景点？",
+            "count": 1
+          },
+          {
+            "question": "介绍灵山大佛。",
+            "count": 1
+          },
+          {
+            "question": "带老人孩子怎么安排？",
+            "count": 1
+          }
+        ],
+        "satisfaction_trend": [
+          {
+            "date": "2026-11-11",
+            "service_count": 0,
+            "satisfaction_score": 0.0,
+            "positive_count": 0,
+            "neutral_count": 0,
+            "concerned_count": 0
+          },
+          {
+            "date": "2026-11-12",
+            "service_count": 0,
+            "satisfaction_score": 0.0,
+            "positive_count": 0,
+            "neutral_count": 0,
+            "concerned_count": 0
+          },
+          {
+            "date": "2026-11-13",
+            "service_count": 0,
+            "satisfaction_score": 0.0,
+            "positive_count": 0,
+            "neutral_count": 0,
+            "concerned_count": 0
+          },
+          {
+            "date": "2026-11-14",
+            "service_count": 0,
+            "satisfaction_score": 0.0,
+            "positive_count": 0,
+            "neutral_count": 0,
+            "concerned_count": 0
+          },
+          {
+            "date": "2026-11-15",
+            "service_count": 0,
+            "satisfaction_score": 0.0,
+            "positive_count": 0,
+            "neutral_count": 0,
+            "concerned_count": 0
+          },
+          {
+            "date": "2026-11-16",
+            "service_count": 0,
+            "satisfaction_score": 0.0,
+            "positive_count": 0,
+            "neutral_count": 0,
+            "concerned_count": 0
+          },
+          {
+            "date": "2026-11-17",
+            "service_count": 5,
+            "satisfaction_score": 84.0,
+            "positive_count": 0,
+            "neutral_count": 5,
+            "concerned_count": 0
+          }
+        ],
+        "topic_metrics": [
+          {
+            "topic": "路线规划",
+            "count": 3,
+            "ratio": 0.6
+          },
+          {
+            "topic": "景点讲解",
+            "count": 2,
+            "ratio": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "id": "I10",
+      "name": "系统配置状态",
+      "expected": "管理端显示API与Dify状态",
+      "actual": "HTTP 200",
+      "passed": true,
+      "elapsed_ms": 27,
+      "request_id": null,
+      "note": "",
+      "response_excerpt": {
+        "api": {
+          "status": "ok",
+          "message": "ai-scenic-guide-api 0.1.0"
+        },
+        "dify": {
+          "enabled": true,
+          "api_base_url": "https://api.dify.ai/v1",
+          "api_key_configured": true
+        },
+        "avatar": {
+          "provider": "sadtalker",
+          "enabled": true,
+          "supports_video": true,
+          "source_image_exists": true,
+          "generated_video_count": 18,
+          "message": "SadTalker 已配置"
+        },
+        "content": {
+          "knowledge_file_count": 7,
+          "faq_entry_count": 12,
+          "recommended_question_count": 6,
+          "knowledge_path": "D:\\ai-scenic-guide\\data\\knowledge\\lingshan",
+          "faq_path": "D:\\ai-scenic-guide\\data\\mock\\faq.json",
+          "recommended_questions_path": "D:\\ai-scenic-guide\\data\\admin\\recommended_questions.json"
+        }
+      }
+    },
+    {
+      "id": "I11",
+      "name": "AI服务不可用降级",
+      "expected": "HTTP 503、公开错误码且不泄露内部信息",
+      "actual": "HTTP 503",
+      "passed": true,
+      "elapsed_ms": 2217,
+      "request_id": "req-20261117-000001",
+      "note": "失败服务的Dify地址指向本机不可达端口，游客端可重试或退出",
+      "response_excerpt": {
+        "error": {
+          "code": "GUIDE_SERVICE_UNAVAILABLE",
+          "message": "导游服务暂时不可用，请稍后重试",
+          "request_id": "req-20261117-000001"
+        }
+      }
+    }
+  ]
+}
