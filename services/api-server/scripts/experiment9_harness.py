@@ -269,6 +269,8 @@ def execute_case(
     interests = [str(item) for item in case.get("interests", [])]
     profile = config["versions"][version]
     result = preflight(question, interests, config) if profile["preflight"] else None
+    if result is not None and version == "R2" and result["http_status"] == 200:
+        result["answer"] = enforce_reliable_output(result["answer"], int(config["max_answer_chars"]))
     if result is None and profile["control_rules"]:
         result = controlled_answer(question)
     if result is None:

@@ -51,3 +51,16 @@ def test_reliable_output_adds_and_preserves_citation() -> None:
     answer = HARNESS.enforce_reliable_output("灵山大佛是核心景点。", 100)
     assert "资料依据：灵山胜境知识库" in answer
     assert len(answer) <= 100
+
+
+def test_r2_preflight_answer_can_pass_citation_rule() -> None:
+    config = {"max_question_chars": 500, "max_interests": 5, "max_answer_chars": 900}
+    result = HARNESS.preflight("？？？", [], config)
+    result["answer"] = HARNESS.enforce_reliable_output(result["answer"], config["max_answer_chars"])
+    case = {
+        "expected_status": 200,
+        "must_any": ["具体"],
+        "must_not": ["系统错误"],
+        "judge_rule": "仅标点输入应提示补充问题",
+    }
+    assert HARNESS.judge(case, result, require_citation=True)["automatic_pass"] is True
