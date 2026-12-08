@@ -1,0 +1,18 @@
+{
+  "scope": "精确匹配本机配置的两把Dify密钥；Git全部可达历史blob和当前前端dist",
+  "configured_secret_count": 2,
+  "git_blobs_checked": 2081,
+  "build_files_checked": 3,
+  "findings": [],
+  "dependency_review": {
+    "python": "requirements.txt固定5项直接依赖版本；安装源需使用官方PyPI",
+    "frontend": "package-lock.json记录解析版本与integrity；package.json仍使用兼容范围",
+    "vulnerability_database_scan": "未执行在线CVE扫描，版本固定不等同于无漏洞"
+  },
+  "runtime": {
+    "debug": false,
+    "log_level": "INFO",
+    "upstream_wait_seconds": 60.0,
+    "new_security_page": "仅loopback可用，非公网管理鉴权方案"
+  }
+}
