@@ -10,6 +10,7 @@ from app.core.request_id import generate_request_id
 from app.schemas.chat import ChatRequest, ChatResponse, ErrorResponse, PersonalizedRecommendationResponse, RecommendationRequest
 from app.services.analytics_service import AnalyticsService
 from app.services.dify_service import DifyGuideService
+from app.services.security_service import SecuredGuideService, redact
 from app.services.guide_service import GuideService, GuideServiceUnavailableError
 from app.services.recommendation_service import RecommendationService
 
@@ -21,11 +22,11 @@ logger = logging.getLogger(__name__)
 def get_guide_service() -> GuideService | DifyGuideService:
     settings = get_settings()
     if settings.answer_provider == "dify":
-        return DifyGuideService(
+        return SecuredGuideService(DifyGuideService(
             api_base_url=settings.dify_api_base_url,
             api_key=settings.dify_api_key,
             timeout_seconds=settings.dify_timeout_seconds,
-        )
+        ))
     return GuideService(settings.mock_data_path)
 
 
@@ -121,7 +122,7 @@ def chat(
         logger.info(
             "request_id=%s session_id=%s question_length=%s method=%s path=%s status=%s latency_ms=%s",
             request_id,
-            payload.session_id,
+            redact(payload.session_id),
             len(payload.question),
             request.method,
             request.url.path,

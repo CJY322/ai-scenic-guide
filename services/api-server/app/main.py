@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api.routes.admin import router as admin_router
 from app.api.routes.avatar import router as avatar_router
 from app.api.routes.chat import router as chat_router
+from app.api.routes.security_lab import router as security_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.core.request_id import generate_request_id
@@ -36,6 +37,7 @@ app.mount("/generated", StaticFiles(directory=settings.generated_assets_path), n
 app.include_router(admin_router, prefix=settings.api_prefix)
 app.include_router(avatar_router, prefix=settings.api_prefix)
 app.include_router(chat_router, prefix=settings.api_prefix)
+app.include_router(security_router)
 
 
 @app.exception_handler(RequestValidationError)

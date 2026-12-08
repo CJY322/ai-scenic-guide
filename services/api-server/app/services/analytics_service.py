@@ -15,6 +15,7 @@ from app.schemas.admin import (
     AdminTrendPoint,
 )
 from app.schemas.chat import SourceItem
+from app.services.security_service import redact
 
 SentimentLabel = Literal["positive", "neutral", "concerned"]
 
@@ -68,10 +69,10 @@ class AnalyticsService:
         topics = self._classify_topics(question, sources)
         payload = {
             "timestamp": datetime.now().isoformat(timespec="seconds"),
-            "session_id": session_id,
+            "session_id": redact(session_id) if session_id else None,
             "request_id": request_id,
-            "question": question,
-            "answer": answer[:1000],
+            "question": redact(question),
+            "answer": redact(answer[:1000]),
             "emotion": emotion,
             "fallback": fallback,
             "latency_ms": latency_ms,
